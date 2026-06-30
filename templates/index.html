@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EESA Engineering Consultancy — Billing System</title>
+<link rel="icon" href="/static/img/eesa-logo.jpg" type="image/jpeg" />
+
+<!-- Bootstrap 5.3 CSS — local file (download once using download_bootstrap.bat) -->
+<link rel="stylesheet" href="/static/css/bootstrap.min.css" />
+<!-- Bootstrap Icons — local file -->
+<link rel="stylesheet" href="/static/css/bootstrap-icons.min.css" />
+
+<link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body class="bg-light">
+
+<!-- ===================== SITE HEADER ===================== -->
+<header class="eesa-header shadow-sm mb-3">
+  <div class="container-fluid px-4">
+    <div class="d-flex align-items-center py-2">
+
+      <!-- Logo + Name -->
+      <div class="d-flex align-items-center gap-3 flex-shrink-0">
+        <img src="/static/img/eesa-logo.jpg" alt="EESA Logo" class="eesa-logo-img" />
+        <div>
+          <div class="eesa-firm-name">EESA ENGINEERING CONSULTANCY</div>
+          <div class="eesa-firm-tag">Billing &amp; Voucher Desk</div>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="eesa-header-divider mx-4 d-none d-md-block"></div>
+
+      <!-- Firm Address -->
+      <div class="eesa-firm-contact d-none d-md-block ms-auto text-end">
+        <div>Beehama Ganderbal, Opposite District Court, 3rd Floor, Mir Shopping Complex — 191131</div>
+        <div>Ph: 7780822218 / 9906612092 &nbsp;·&nbsp; arshali62@gmail.com · abidd540@rediffmail.com</div>
+      </div>
+
+    </div>
+  </div>
+</header>
+
+<!-- ===================== MAIN APP ===================== -->
+<div class="container-fluid px-4 pb-5">
+
+  <!-- Tabs row + DB status -->
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <ul class="nav nav-pills eesa-nav" id="mainTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="billing-tab" data-bs-toggle="pill"
+          data-bs-target="#panel-billing" data-panel="panel-billing" type="button" role="tab">
+          <i class="bi bi-receipt me-1"></i>New Voucher
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="records-tab" data-bs-toggle="pill"
+          data-bs-target="#panel-records" data-panel="panel-records" type="button" role="tab">
+          <i class="bi bi-people me-1"></i>Customers &amp; Records
+        </button>
+      </li>
+    </ul>
+    <span id="db-status" class="badge eesa-db-badge offline">
+      <i class="bi bi-circle-fill me-1" style="font-size:.5rem;"></i>Checking database…
+    </span>
+  </div>
+
+  <!-- Tab panels -->
+  <div class="tab-content">
+
+    <!-- ===================== NEW VOUCHER PANEL ===================== -->
+    <div class="tab-pane fade show active" id="panel-billing" role="tabpanel">
+
+      <!-- Customer Details -->
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header eesa-card-header">
+          <i class="bi bi-person-lines-fill me-2"></i>Customer Details
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label" for="cust-search">Find Existing Customer</label>
+              <input id="cust-search" type="text" class="form-control form-control-sm"
+                placeholder="Name / phone / ID…" autocomplete="off" />
+              <div id="cust-search-results" style="display:none;" class="cust-search-dropdown"></div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="cust-name">Customer Name <span class="text-danger">*</span></label>
+              <input id="cust-name" type="text" class="form-control form-control-sm" placeholder="Full name" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="cust-phone">Phone <span class="text-danger">*</span></label>
+              <input id="cust-phone" type="text" class="form-control form-control-sm" placeholder="10-digit mobile" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="cust-address">Address</label>
+              <input id="cust-address" type="text" class="form-control form-control-sm" placeholder="Site / billing address" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="cust-gstin">GSTIN (if applicable)</label>
+              <input id="cust-gstin" type="text" class="form-control form-control-sm" placeholder="e.g. 01ABCDE1234F1Z5" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="payment-mode">Payment Mode</label>
+              <select id="payment-mode" class="form-select form-select-sm">
+                <option>Cash</option>
+                <option>Bank Transfer</option>
+                <option>UPI</option>
+                <option>Cheque</option>
+                <option>Credit / On Account</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Items / Services -->
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header eesa-card-header">
+          <i class="bi bi-list-check me-2"></i>Items / Services
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0" id="items-table">
+              <thead class="eesa-table-head">
+                <tr>
+                  <th>Description</th>
+                  <th style="width:90px">Qty</th>
+                  <th style="width:140px">Unit</th>
+                  <th style="width:110px">Rate (₹)</th>
+                  <th style="width:120px" class="text-end">Amount (₹)</th>
+                  <th style="width:40px"></th>
+                </tr>
+              </thead>
+              <tbody id="items-body">
+                <!-- rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+          <div class="p-3 border-top">
+            <button class="btn btn-sm btn-outline-secondary" id="add-row-btn" type="button">
+              <i class="bi bi-plus-circle me-1"></i>Add line item
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Discount / GST / Notes + Totals -->
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label" for="discount-pct">Discount (%)</label>
+              <input id="discount-pct" type="number" class="form-control form-control-sm" min="0" max="100" value="0" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="gst-pct">GST (%)</label>
+              <input id="gst-pct" type="number" class="form-control form-control-sm" min="0" max="28" value="18" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="voucher-notes">Notes (printed on voucher)</label>
+              <input id="voucher-notes" type="text" class="form-control form-control-sm" placeholder="Optional remark" />
+            </div>
+          </div>
+
+          <!-- Totals -->
+          <div class="d-flex justify-content-end mt-3">
+            <table class="eesa-totals-table">
+              <tr><td>Subtotal</td><td id="sum-subtotal" class="text-end ps-4">₹0.00</td></tr>
+              <tr><td>Discount</td><td id="sum-discount" class="text-end ps-4 text-danger">−₹0.00</td></tr>
+              <tr><td>GST</td><td id="sum-gst" class="text-end ps-4 text-success">+₹0.00</td></tr>
+              <tr class="eesa-grand-row">
+                <td>Total</td>
+                <td id="sum-grand" class="text-end ps-4">₹0.00</td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Buttons -->
+          <div class="d-flex gap-2 mt-3 flex-wrap">
+            <button class="btn btn-eesa-primary" id="generate-btn" type="button">
+              <i class="bi bi-file-earmark-text me-1"></i>Generate Voucher
+            </button>
+            <button class="btn btn-eesa-gold" id="save-btn" type="button" disabled>
+              <i class="bi bi-cloud-upload me-1"></i>Save to Records
+            </button>
+            <button class="btn btn-outline-secondary" id="print-btn" type="button" disabled>
+              <i class="bi bi-printer me-1"></i>Print / Save as PDF
+            </button>
+            <button class="btn btn-outline-danger ms-auto" id="reset-btn" type="button">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== VOUCHER / INVOICE LETTERHEAD ===================== -->
+      <div id="voucher-wrap" style="display:none;">
+        <div id="voucher-sheet">
+          <div class="voucher-border-top"></div>
+
+          <div class="letterhead">
+            <div class="letterhead-id">
+              <img src="/static/img/eesa-logo.jpg" alt="EESA Engineering Consultancy" />
+              <div>
+                <div class="letterhead-name">EESA Engineering Consultancy</div>
+                <div class="letterhead-tag">IT Services · Civil Services · Engineering Solutions</div>
+                <div class="letterhead-services">Designing Solutions. Building Trust.</div>
+              </div>
+            </div>
+            <div class="letterhead-meta">
+              <div><strong>EESA Engineering Consultancy</strong></div>
+              <div id="meta-address">Beehama Ganderbal, Opposite District Court, 3rd Floor, Mir Shopping Complex — 191131</div>
+              <div id="meta-contact">Phone: 7780822218 / 9906612092 · Email: arshali62@gmail.com</div>
+              <div id="meta-gstin">GSTIN: ---</div>
+            </div>
+          </div>
+
+          <div class="voucher-title-bar">
+            <h1>Tax Invoice / Voucher</h1>
+            <div class="voucher-no">No. <span id="v-number">—</span> &nbsp;|&nbsp; Date: <span id="v-date">—</span></div>
+          </div>
+
+          <div class="bill-to">
+            <div>
+              <div class="label">Billed to</div>
+              <div class="value"><strong id="v-cust-name">—</strong><br/>
+                <span id="v-cust-address"></span><br/>
+                Ph: <span id="v-cust-phone"></span>
+              </div>
+            </div>
+            <div>
+              <div class="label">Payment</div>
+              <div class="value">
+                Mode: <strong id="v-pay-mode">—</strong><br/>
+                GSTIN: <span id="v-cust-gstin">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="voucher-items">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Description</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Rate (₹)</th><th class="num">Amount (₹)</th></tr>
+              </thead>
+              <tbody id="v-items-body"></tbody>
+            </table>
+          </div>
+
+          <div class="voucher-totals">
+            <div class="box">
+              <div class="trow"><span>Subtotal</span><span class="amt" id="v-subtotal">₹0.00</span></div>
+              <div class="trow"><span>Discount</span><span class="amt" id="v-discount">−₹0.00</span></div>
+              <div class="trow"><span>GST</span><span class="amt" id="v-gst">+₹0.00</span></div>
+              <div class="trow grand"><span>Total</span><span class="amt" id="v-grand">₹0.00</span></div>
+            </div>
+          </div>
+
+          <div class="amount-words">Amount in words: <strong id="v-words">—</strong></div>
+
+          <div class="voucher-terms">
+            <div class="label">Terms &amp; conditions</div>
+            1. Payment due within 15 days of invoice date unless agreed otherwise.<br/>
+            2. Goods/services once billed are not returnable except as per written agreement.<br/>
+            3. This voucher is computer-generated and valid without a physical stamp when digitally issued.<br/>
+            4. Any disputes are subject to the jurisdiction of the courts at the firm's registered location.
+            <div id="v-notes" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="voucher-sign">
+            <div class="sign-block">
+              <div class="sign-line"></div>
+              <div class="sign-label">Customer Signature</div>
+            </div>
+            <div class="sign-block">
+              <div class="sign-line"></div>
+              <div class="sign-label">For EESA Engineering Consultancy<br/>Authorised Signatory</div>
+            </div>
+          </div>
+
+          <div class="voucher-footer">
+            <strong>EESA Engineering Consultancy</strong> — Designing Solutions. Building Trust.
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- end panel-billing -->
+
+    <!-- ===================== CUSTOMERS & RECORDS PANEL ===================== -->
+    <div class="tab-pane fade" id="panel-records" role="tabpanel">
+
+      <!-- Total Sales Card -->
+      <div class="sales-summary-card mb-3">
+        <div class="sales-summary-label"><i class="bi bi-graph-up-arrow me-2"></i>Total Sales / Services (All Time)</div>
+        <div class="sales-summary-amount" id="total-sales-amount">₹0.00</div>
+        <div class="sales-summary-sub" id="total-sales-count">across 0 vouchers</div>
+      </div>
+
+      <!-- Search Card -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-header eesa-card-header">
+          <i class="bi bi-search me-2"></i>Search Customers / Vouchers
+        </div>
+        <div class="card-body">
+          <div class="input-group mb-3">
+            <input id="records-search" type="text" class="form-control"
+              placeholder="Search by name, phone, or voucher number…" />
+            <button class="btn btn-eesa-primary" id="records-search-btn" type="button">Search</button>
+            <button class="btn btn-outline-secondary" id="records-clear-btn" type="button">Clear</button>
+          </div>
+          <div id="records-area">
+            <div class="text-center text-muted py-5">
+              <i class="bi bi-inbox display-4 d-block mb-2"></i>
+              Search above, or browse the most recent vouchers below.
+            </div>
+          </div>
+          <div class="pagination justify-content-center mt-3" id="records-pagination" style="display:none!important;">
+            <button class="btn btn-sm btn-outline-secondary me-2" id="prev-page-btn" type="button">← Prev</button>
+            <span id="page-label" class="align-self-center text-muted small">Page 1</span>
+            <button class="btn btn-sm btn-outline-secondary ms-2" id="next-page-btn" type="button">Next →</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- end panel-records -->
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:99">
+  <div id="toast" class="toast align-items-center border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toast-body"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS — local file -->
+<script src="/static/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
